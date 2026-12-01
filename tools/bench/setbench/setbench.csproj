@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <IncludeLineOcrModel>true</IncludeLineOcrModel>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- As in the app, so the garbage collector behaves the same. -->
+    <RuntimeHostConfigurationOption Include="System.GC.LOHThreshold" Value="16777216" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The app's own reading and analysis code, linked so the bench measures what the app runs. -->
+    <Compile Include="..\..\..\AppSupport.cs;..\..\..\Diagnostics.cs;..\..\..\OcrSupport.cs;..\..\..\OcrImage.cs;..\..\..\OcrLayout.cs;..\..\..\OcrPreset.cs;..\..\..\OcrDictionary.cs;..\..\..\OcrTextCleanup.cs;..\..\..\OcrFieldRecognizer.cs;..\..\..\OcrPaddleEngine.cs;..\..\..\OcrSheetReader.cs;..\..\..\OcrIndexAnalysis.cs;..\..\..\OcrSetProfile.cs;..\..\..\PdfiumNative.cs;..\..\..\PdfiumPages.cs;..\..\..\PageText.cs;..\..\..\TextLayer.cs;..\..\..\TextFieldFinder.cs;..\..\..\TitleBlockTerms.cs;..\..\..\SheetReader.cs;..\..\..\FieldRelocation.cs;..\..\..\RenderProtocol.cs;..\..\..\RenderPool.cs;..\..\..\RenderHelper.cs" />
+    <Content Include="..\..\..\dictionary\drawing-terms.txt" Link="dictionary\drawing-terms.txt" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Tesseract" />
+    <PackageReference Include="bblanchon.PDFium.Win32" />
+    <PackageReference Include="System.Drawing.Common" />
+    <!-- As in the app: only the Windows x64 library beside the program. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" ExcludeAssets="native" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The medium model is for comparisons only; the app ships the small one (OcrModels.targets). -->
+    <OcrModel Include="$(AutoDISCacheRoot)\ocr\eef444829dbbe18d7fea59a3f6eb75647518d2b3a9568d27c92e42940204894b\PP-OCRv6_rec_medium.onnx"
+              Link="ocrmodels\PP-OCRv6_rec_medium.onnx" CopyToOutputDirectory="PreserveNewest"
+              Url="https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/rec/PP-OCRv6_rec_medium.onnx"
+              Sha256="EEF444829DBBE18D7FEA59A3F6EB75647518D2B3A9568D27C92E42940204894B" />
+  </ItemGroup>
+  <Import Project="..\..\..\OcrModels.targets" />
+</Project>

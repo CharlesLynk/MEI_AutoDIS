@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>MbrohDrawingIndexCreator</AssemblyName>
+    <RootNamespace>MbrohDrawingIndexCreator</RootNamespace>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>MSIX</WindowsPackageType>
+    <!-- MSIX package identity is required for file pickers in WindowsAppSDK 2.x. -->
+    <AppxPackageSigningEnabled Condition="'$(PackageCertificateThumbprint)' != ''">true</AppxPackageSigningEnabled>
+    <AppxPackageSigningEnabled Condition="'$(PackageCertificateThumbprint)' == ''">false</AppxPackageSigningEnabled>
+    <AppxBundle>Never</AppxBundle>
+    <AppxPackageDir Condition="'$(AppxPackageDir)' == ''">$([System.IO.Path]::Combine('$(ArtifactsPath)', 'packages'))\</AppxPackageDir>
+    <DisableXamlGeneratedMain>true</DisableXamlGeneratedMain>
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
+    <!-- Sheet reading runs on several threads that allocate heavily (PdfPig). Workstation GC serialises them (stop-the-world pauses took more than half the run); Server GC cut that to a fifth. The property is ServerGarbageCollection - the earlier spelling was silently ignored. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <!-- Original deployment files and the large MSIX packages live here and must not be compiled. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);reference\**;tests\**;tools\**</DefaultItemExcludes>
+    <IncludeLineOcrModel>true</IncludeLineOcrModel>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Page parsing and image work allocate many multi-megabyte arrays; by default each one lands in the large-object heap and triggers a full collection. Measured: fewer full collections and about 8% less time. -->
+    <RuntimeHostConfigurationOption Include="System.GC.LOHThreshold" Value="16777216" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="PdfSharp" />
+    <PackageReference Include="PdfPig" />
+    <PackageReference Include="bblanchon.PDFium.Win32" />
+    <PackageReference Include="Tesseract" />
+    <!-- Only the Windows x64 library the package's own build step copies beside the program is wanted; its "native" assets would add
+         the libraries for every other platform (about 190 MB) to the MSIX. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" ExcludeAssets="native" />
+    <PackageReference Include="System.Drawing.Common" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Assets\**">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <Content Include="Images\**" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="dictionary\drawing-terms.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The OCR models and the ENABLE word list are downloaded and verified at build time (see OcrModels.targets). -->
+  <!-- The program is x64 only: the PDFium builds for other processors stay out of the package. -->
+  <Target Name="KeepOnlyX64Pdfium" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)" Condition="'%(RuntimeTargetsCopyLocalItems.NuGetPackageId)' == 'bblanchon.PDFium.Win32' And '%(RuntimeTargetsCopyLocalItems.RuntimeIdentifier)' != 'win-x64'" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Windows App SDK adds its own ONNX Runtime (for Windows ML, which this program does not use) to the package for three processors.
+       Ours is the one beside the program; the others only add 65 MB and a second library of the same name. -->
+  <Target Name="DropWindowsMlOnnxRuntime" AfterTargets="GetPackagingOutputs">
+    <ItemGroup>
+      <PackagingOutputs Remove="@(PackagingOutputs)" Condition="'%(Filename)%(Extension)' == 'onnxruntime.dll' And $([System.String]::Copy('%(PackagingOutputs.TargetPath)').Replace('/', '\').StartsWith('runtimes\'))" />
+    </ItemGroup>
+  </Target>
+
+  <Import Project="OcrModels.targets" />
+
+</Project>

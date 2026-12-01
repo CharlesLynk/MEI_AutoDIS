@@ -1,0 +1,28 @@
+<Project>
+  <!--
+    Central package management: every NuGet version used by the app and its tests is listed here.
+    To upgrade a package, change its Version in this one file.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- App -->
+    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
+    <PackageVersion Include="PdfSharp" Version="6.0.0" />
+    <PackageVersion Include="PdfPig" Version="0.1.16" />
+    <PackageVersion Include="bblanchon.PDFium.Win32" Version="160.0.8193" />
+    <PackageVersion Include="Tesseract" Version="4.1.1" />
+    <PackageVersion Include="System.Drawing.Common" Version="10.0.15" />
+
+    <!-- Runs the line-reading OCR model (PP-OCR) in the app, the tests and the bench tools -->
+    <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+
+    <!-- Tests -->
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+</Project>

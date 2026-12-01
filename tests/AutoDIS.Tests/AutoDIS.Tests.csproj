@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Test project. It compiles the pure-logic source files from the app directly
+    (linked, not copied) so the tests exercise the real code without needing the
+    WinUI/XAML app to be built or launched.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IncludeLineOcrModel>true</IncludeLineOcrModel>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\PdfContentRedactor.cs" Link="Linked\PdfContentRedactor.cs" />
+    <Compile Include="..\..\AppSupport.cs" Link="Linked\AppSupport.cs" />
+    <Compile Include="..\..\Diagnostics.cs" Link="Linked\Diagnostics.cs" />
+    <Compile Include="..\..\OcrSupport.cs" Link="Linked\OcrSupport.cs" />
+    <Compile Include="..\..\OcrEvaluation.cs" Link="Linked\OcrEvaluation.cs" />
+    <Compile Include="..\..\OcrImage.cs" Link="Linked\OcrImage.cs" />
+    <Compile Include="..\..\OcrLayout.cs" Link="Linked\OcrLayout.cs" />
+    <Compile Include="..\..\OcrPreset.cs" Link="Linked\OcrPreset.cs" />
+    <Compile Include="..\..\ResourcePlan.cs" Link="Linked\ResourcePlan.cs" />
+    <Compile Include="..\..\FastCopy.cs" Link="Linked\FastCopy.cs" />
+    <Compile Include="..\..\OcrDictionary.cs" Link="Linked\OcrDictionary.cs" />
+    <Compile Include="..\..\RenderProtocol.cs" Link="Linked\RenderProtocol.cs" />
+    <Compile Include="..\..\RenderPool.cs" Link="Linked\RenderPool.cs" />
+    <Compile Include="..\..\OcrTextCleanup.cs" Link="Linked\OcrTextCleanup.cs" />
+    <Compile Include="..\..\OcrFieldRecognizer.cs" Link="Linked\OcrFieldRecognizer.cs" />
+    <Compile Include="..\..\OcrPaddleEngine.cs" Link="Linked\OcrPaddleEngine.cs" />
+    <Compile Include="..\..\OcrIndexAnalysis.cs" Link="Linked\OcrIndexAnalysis.cs" />
+    <Compile Include="..\..\OcrSetProfile.cs" Link="Linked\OcrSetProfile.cs" />
+    <Compile Include="..\..\PageText.cs" Link="Linked\PageText.cs" />
+    <Compile Include="..\..\TextLayer.cs" Link="Linked\TextLayer.cs" />
+    <Compile Include="..\..\TextFieldFinder.cs" Link="Linked\TextFieldFinder.cs" />
+    <Compile Include="..\..\TitleBlockTerms.cs" Link="Linked\TitleBlockTerms.cs" />
+    <Compile Include="..\..\SheetReader.cs" Link="Linked\SheetReader.cs" />
+    <Compile Include="..\..\FieldRelocation.cs" Link="Linked\FieldRelocation.cs" />
+    <Compile Include="..\..\PdfiumNative.cs" Link="Linked\PdfiumNative.cs" />
+    <Compile Include="..\..\PdfiumPages.cs" Link="Linked\PdfiumPages.cs" />
+    <Compile Include="..\..\OcrSheetReader.cs" Link="Linked\OcrSheetReader.cs" />
+    <Compile Include="..\..\DrawingIndexItem.cs" Link="Linked\DrawingIndexItem.cs" />
+    <Compile Include="..\..\IndexLayout.cs" Link="Linked\IndexLayout.cs" />
+    <Compile Include="..\..\IndexSheetWriter.cs" Link="Linked\IndexSheetWriter.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="PdfSharp" />
+    <PackageReference Include="bblanchon.PDFium.Win32" />
+    <PackageReference Include="Tesseract" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" />
+    <PackageReference Include="System.Drawing.Common" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\dictionary\drawing-terms.txt" Link="dictionary\drawing-terms.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The same OCR models and word list the app ships, downloaded and verified on first build. -->
+  <Import Project="..\..\OcrModels.targets" />
+</Project>
