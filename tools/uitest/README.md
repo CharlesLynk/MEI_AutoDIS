@@ -8,7 +8,7 @@ values from the windows; they do not take pictures.
 ## 1. Build the test copy
 
 ```powershell
-cd <repo>\Revu\AutoDIS
+cd <repo>
 dotnet build MbrohDrawingIndexCreator.csproj -c Release -p:Platform=x64 -p:WindowsPackageType=None "-p:OutDir=$env:TEMP\autodis_unpkg_fd\"
 ```
 
@@ -21,13 +21,14 @@ dotnet build MbrohDrawingIndexCreator.csproj -c Release -p:Platform=x64 -p:Windo
 
 ## 2. Start it and run
 
-Script files cannot be run directly on this machine (Cylance), so they are loaded as text:
+Run the scripts in place. If endpoint protection blocks them, follow the hard limits in the root `AGENTS.md`; never load them as
+text into a script block:
 
 ```powershell
 $env:AUTODIS_NO_OPEN = '1'      # the finished PDF is not opened in the PDF program
 $p = Start-Process "$env:TEMP\autodis_unpkg_fd\MbrohDrawingIndexCreator.exe" -PassThru; Start-Sleep 8; $p.Refresh()
-$t = '<repo>\Revu\AutoDIS\tools\uitest'
-& ([scriptblock]::Create([IO.File]::ReadAllText("$t\run.ps1"))) -Root $t -AppPid $p.Id -MainHandle $p.MainWindowHandle `
+$t = '<repo>\tools\uitest'
+& "$t\run.ps1" -Root $t -AppPid $p.Id -MainHandle $p.MainWindowHandle `
     -Template C:\path\template.pdf -Set C:\path\set.pdf -Out C:\path\result.pdf
 ```
 

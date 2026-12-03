@@ -1,8 +1,62 @@
-# AGENTS.md — AutoDIS handoff
+# AGENTS.md: AutoDIS
 
-Written 2026-12-01 after the overhaul described in section 2. This file is the authoritative description of the program as it is now.
-The previous handoff (the Tesseract and PdfPig era, with its decision log and measurements) is kept in
+Instructions for any AI agent working in this repository, in GitHub Copilot, Claude Code or any other tool. This file is the only place
+rules live. `CLAUDE.md` and `.github/copilot-instructions.md` are pointers: they hold only tool mechanics (which models a tool may launch,
+how instruction files load) and never a rule of their own.
+
+It is also the lasting description of the program: purpose, working rules, files, how a set is read, index sheets, conventions, build
+and the things that bite. Where it disagrees with the handoff, the code is right; fix whichever file is wrong.
+
+Dated state (what changed in each round, what was verified, what still needs the user) and the next steps are in `HANDOFF.md`. Read it
+before starting work. The previous handoff (the Tesseract and PdfPig era, with its decision log and measurements) is kept in
 `reference\AGENTS-history-to-2026-11-30.md`; where it disagrees with this file, this file is right.
+
+## Precedence
+
+1. **The floor.** The hard limits below apply to all work here. Nothing may lower them; a nearer file may only make them stricter.
+2. **This file** (and the `AGENTS.md` of any subfolder, the nearer one winning) decides this project's matters: build and test commands,
+   layout, conventions, toolchain, validation and project-specific exceptions.
+3. **The workspace rules.** This repository stands on its own, outside the `My_Scripts_Apps` workspace, but follows that workspace's agent
+   workflow. Where `%USERPROFILE%\Documents\My_Scripts_Apps\` is on the machine, its `AGENTS.md`, `taskmasterAgentBootstrap.md` (the
+   multi-agent workflow, roles, task contracts, Git and worktree policy, escalation; sections 1, 18 and 19 always apply) and
+   `AgentSelectionGuide.md` (the only file with model guidance) apply wherever this file says nothing. Read the bootstrap sections the
+   work needs before planning or delegating. Where those files are not available, the hard limits below are the whole floor.
+4. **Tool pointer files** (`CLAUDE.md`, `.github/copilot-instructions.md`, at any level) never override anything. A pointer that holds a
+   rule is a defect: move the rule to the matching `AGENTS.md`.
+
+Within the floor, the user's instructions in the session take precedence over all of these files.
+
+## Hard limits
+
+- Ask at the start for what you need and the repository cannot tell you, including whether you may create branches, worktrees, commits,
+  pull requests or merges. Do only what the user has allowed in the session. Do not commit unless asked.
+- Unless the user explicitly allows it: no secrets used or revealed (the signing key and its password stay out of the repository and out
+  of chat); no destructive filesystem or Git commands; no bypassing CI or branch protection, no force-push; no new NuGet packages or other
+  dependencies; no disabling, deleting, skipping or weakening tests to get a pass; no unrelated cleanup; no proprietary code or drawing
+  sets sent to unapproved services. Never fabricate validation or claim a command was run when it was not.
+- Scripts and endpoint protection. This repository lies outside the folder where IT allows scripts to run (`My_Scripts_Apps`), so endpoint
+  protection (Cylance) may block its `.ps1` files.
+  - Run this project's scripts in place (`& .\scripts\Name.ps1 -Arg value`). If one is blocked, stop and tell the user.
+  - A blocked script may be run from the known launchpad, `%USERPROFILE%\Documents\My_Scripts_Apps\_launchpad\` (kept out of that
+    repository by its `.git/info/exclude`): copy the script and every file it reads relative to itself fresh before each run, check that
+    the hashes match, never edit the copy, and run it only against scratch or synthetic data, never against production data or shares.
+  - Otherwise, run a blocked script's code inline only with the user's express approval for that one execution, asked every time and
+    never waived by anything the user says. Show the code, or name its file and lines, before asking. Batch large sections into one
+    approved execution. Inline code costs tokens in proportion to its length, so it is a last resort.
+  - Never use `-EncodedCommand`, `-ExecutionPolicy`, `Unblock-File`, `Invoke-Expression` or `[scriptblock]::Create` on file contents,
+    downloaded code, or anything that disables or hides from endpoint protection.
+- Storage: keep source, manifests, small fixtures, checksums and acquisition scripts in Git; keep large or reproducible artifacts (build
+  output, packages, OCR models, drawing sets) out of it. Reusable caches go under `%LOCALAPPDATA%\My_Scripts_Apps\`, disposable scratch
+  under `%TEMP%\My_Scripts_Apps\`. Never use `%APPDATA%` as a temporary directory.
+- Record decisions in this repository's files (lasting rules here, dated state in `HANDOFF.md`), not only in chat. Report what was
+  verified and what was not.
+
+## Adding instructions
+
+- Rules for a subfolder that differ from this file go in `<folder>\AGENTS.md`, written for any tool and any model, stating only what
+  differs or is added. Beside it, add `<folder>\CLAUDE.md` containing only the line `@AGENTS.md`. No folder gets its own
+  `copilot-instructions.md`. List each such file here; none exists today.
+- Dated session state, handoff notes and progress logs go in `HANDOFF.md`, not in an `AGENTS.md`, which every session loads.
 
 ## 1. Purpose
 
@@ -26,145 +80,23 @@ What the user asked for (2026-12-01), and still the measure of the work:
 6. Nothing may be tuned to the Bachman set (the only set tested so far). Logic and word lists follow general drawing practice.
 7. Tests confirm that things work. No racing of models, thread counts or resolutions against each other.
 
-## 2. State on 2026-12-01
 
-Nothing is committed and nothing is installed. The installed program is still 1.4.0.0 (Tesseract). The working tree is version 1.5.0.0.
+## 2. State and 10. Next steps
 
-### What changed in this round
+Moved to `HANDOFF.md`. Section numbers here are kept so that references to sections 3 to 9 stay valid.
 
-- **Reading** (sections 4 and 5): PdfPig and the home-made vector rasteriser are gone from the reading path. PDFium reads the text layer
-  and draws only the regions needed, in one helper process per worker.
-- **Outward search** (section 5): per sheet (text layer around the box, then OCR around the box) and for the whole set (`FieldRelocation`:
-  when a field is wrong on many sheets, the boxes are moved to where the lettering is and the sheets are read again).
-- **Index sheets** (section 6): layout worked out in `IndexLayout` (pure, tested), written by `IndexSheetWriter` as unlocked text boxes;
-  entries to check carry a separate, deletable highlight; a layout window with a live picture.
-- **General conventions** (section 7): sheet numbers of any usual shape; doubtful characters settled by the set, not by rule.
-- **Packaging**: the package no longer carries Windows App SDK's own ONNX Runtime, and the program names its own outright (section 9).
-
-### Verified
-
-- `dotnet test`: 330 pass. App builds x64 Release with 0 errors (about 245 nullable warnings are known).
-- `setbench` on the Bachman set, template in place, 8 workers: 20 to 24 s for 380 sheets; **0 of 380 rows differ** from the pipeline before
-  this round (which took 52 s); 47 of 47 hand-read sheets right; 5 rows flagged.
-- `setbench` with the template boxes moved 24 to 50 pt in any direction: 46 to 47 of 47 and 12 of 12 right after relocation (the last
-  runs, boxes moved by 0,24 and by 30,-12: 47 of 47 and 12 of 12).
-- `setbench --turned` (pages turned a quarter, so the title block runs upright) with the boxes moved: 30 of 32 vector titles right, the
-  two wrong ones not flagged; everything else right.
-- **The real window, unattended** (unpackaged test copy driven through UI Automation, `tools\uitest`): whole runs on the Bachman set with
-  "Include all sheets" and links.
-  - Template in place, resource level Normal (4 workers): about 40 s from start to the review window, 2 s to write 385 pages, about 50 s
-    in all; 1.2 s of garbage collection; 5 rows flagged; all 1041 page requests answered by the helper processes.
-  - Template boxes 24 pt off: the program said so, moved the boxes, read the set again; 122 s; 6 rows flagged.
-  - Layout window: opens from the menu and the main page, the picture follows the controls, Save stores the settings; with "show this
-    window before each index is saved" it appears in the run with the entries read (381 entries on 4 sheets) and the run continues.
-- An unsigned MSIX was built to inspect it: 92.3 MB, all required files present, only one `onnxruntime.dll`.
-
-### Not verified, needs the user
-
-- **Nothing has run in the installed package.** After installing, check the first lines of `export_log.txt` for
-  `OCR ready (... model 'PP-OCRv6_rec_small' ...)`. If it says `OCR running with 'eng' only`, the fast reader did not load; the end-of-run
-  message now says so too.
-- **Bluebeam Revu** was not available to the agent: that the index text boxes edit as expected and that the highlights delete cleanly is
-  established from the PDF structure and from PDFium's rendering only. If Revu behaves differently, the layout window offers "Fill
-  colour of the text box" instead of a separate highlight.
-- Network shares: every run here was on a local disk. In earlier runs the copy of the set from the `P:` share (27 to 31 s) and the copy
-  of the result back (15 s) were slow for reasons never found; with reading now at 20 to 40 s these copies may be the largest part of a
-  run. The log line `Copied the sheet set to a local working file: ... MB/s` shows it.
-- Other drawing sets. The user will bring some with truth tables.
-- The Thorough preset's second look (Tesseract `eng_best`) and OCR testing mode were not run with the new pipeline.
-- The template instructions (`Assets\AutoDISTemplateInstructions.docx`) do not yet mention the layout window.
-
-### 2026-12-01 morning: first run in the installed package, and the fault it showed
-
-The user installed 1.5.0.0 and ran the Bachman set with the real template (`Bachman Template.pdf` on the share, resource level Maximum).
-Reading took 3 min 4 s, 254 rows were flagged and 64 fields were missing. Cause: the direction of a field's lettering was taken from the
-rotation recorded on the template's form field. The real template's page is stored turned (`/Rotate 270`) and its fields carry no
-rotation, which the program read as "lettering turned a quarter"; every OCR picture was read sideways, and the set-level relocation
-then reacted to the nonsense (a second reading of all 380 sheets, then a search around 266). The test template used the night before
-was unrotated, so the fault never showed.
-
-- Fixed: the form field's rotation is no longer looked at (`WidgetTurn` is gone). Direction comes from the shape of the box (lettering
-  runs along the long side; a box that is neither goes by the other boxes, `TemplateFields.Upright`), from what the sheets show
-  (`OrientationMemory`), and from where relocation finds the lettering.
-- Checked without a window: 330 tests; the real template through `--index-selftest`; `setbench` with the real sheet-number box
-  (`--id 1941.5,65.67,1998.02,82.51`): 19.4 s, 47 of 47 and 12 of 12, 5 flagged.
-- **Open:** with that narrower box, page 335 reads `OOZ-A-06` for `OZ-A-06` (part of the oval round the number read as a letter) and is
-  not flagged, although both neighbours are `OZ-A-05` and `OZ-A-07`. A confident reading whose series no other sheet shows, one edit
-  from the series both neighbours share, should be repaired or at least flagged.
-- **Open:** a whole run in the window with the real template has not been done since the fix (the installed package is still the
-  faulty build).
-- Good news from the same run: in the package the fast reader loaded (`OCR ready ... PP-OCRv6_rec_small`), all 2960 page requests were
-  answered by the helper processes, and the copies from and to the `P:` share took 1.2 s each.
-- For test runs: the program deletes `AutoDIS_*.pdf` in `%TEMP%` when it starts. Never keep a test template under such a name there.
-- Always test with a real template made in Revu on a page that is stored turned, not only with a generated one.
-
-### 2026-12-01 later morning: layout improvements after the first good run (1.5.0.0 with the direction fix worked well for the user)
-
-Installed by the user afterwards (the space above the title block was reported to work well); checked by 333 tests and by `--index-selftest` with the real template:
-
-- **Space above a corner title block** (`WithSpaceAboveTitleBlock` in `MainWindow.IndexSheets.cs`): the template is drawn at 36 DPI
-  over the strip above its fields; if it is empty for a fifth of the sheet height or more, `IndexMargins.OpenAbove` is set and
-  `RaisedBottom` goes to just above whatever is drawn. `IndexFrame.TableRight` then reaches the right margin, and a column that
-  crosses the title block ends above it. On the Bachman template: 4 columns instead of 3, the fourth stopping above the stamps;
-  381 entries on 2 index sheets instead of 3.
-- **Automatic columns** (`Columns = 0`, now the default; an empty "Columns per sheet" box). The gap is at most 1 in. The rule for the
-  count was replaced at midday (see below).
-- **Headings wrap** when a column is narrower than its heading ("SEQ." over "NO."); the rows move down by the extra lines.
-- **Main page check box** under "Short index numbers": "Preview and adjust the index layout, with the entries found, before the index
-  is saved" (it is `IndexLayoutSettings.AskBeforeSaving`; the same box inside the layout window is gone).
-- **Layout remembered per template and drawing set**: `layouts\<template>__<set>.txt` beside `settings.txt` (`LayoutKeyFor`,
-  `RecallLayoutFor` at the start of a run and when the layout window opens, `RememberLayoutFor` when a run writes its index or the
-  window is saved). Whether the window is shown is not part of it.
-- `--render-page <pdf> <page> <out.bmp> [pixels]` draws any page without a window (used to look at the user's results).
-
-### 2026-12-01 midday: area editing, narrow font, column fit, main page tidied
-
-Done in the working tree, **not yet installed and the new window parts not yet run in a window**; checked by 342 tests and by
-`--index-selftest` with the real template (pictures looked at):
-
-- **Main page**: the "Layout..." button and its summary line are gone; the layout window is reached from Settings > Index Sheet
-  Layout (disabled during a run, `IndexLayoutMenuItem`) or through the "Preview and adjust..." check box during a run. The
-  "Generate bookmarks based on:" box and its label are greyed whenever "Include bookmarks" is not ticked, from the start
-  (`SetBookmarkSourceEnabled`).
-- **Area the table may use** (`IndexArea`, `IndexAreaEdit` in `IndexLayout.cs`): the area is a list of rectangles added and taken
-  away in order, the later one deciding where they overlap. `Lay` starts it from the margins and the title block (the old frame
-  rules, expressed as one rectangle added and one taken away) and then applies the user's rectangles (`IndexLayoutSettings.Area`,
-  saved as `Index.Area=+x1,y1,x2,y2,TR;-x1,y1,x2,y2`, points from the top-left of the upright sheet).
-  - Each column runs down the tallest stretch that is free across its whole width (`IndexArea.TallestSpan`); a column with no room
-    for a heading and a row is left out; the title sits over the columns that start highest.
-  - The user's rectangles are cut off at the margins (`IndexAreaEdit.Within`). A side drawn up to a margin is noted (`OnMargin`,
-    the letters L T R B) and from then on lies wherever that margin is, so it stretches and shrinks with the margin boxes.
-  - The rectangles belong to one template: they are saved only in the per template+set memory (`layouts\`), never in `settings.txt`
-    (`SaveIndexLayout` removes the key), and `_areaKey` clears them when another template or set comes up without a memory of its own.
-  - In the layout window: "Edit area" in the bar above the picture (off by default; nothing else changes while it is off). On, it
-    shades the area, outlines it, shows the margins dashed, and shows "Add", "Remove", "Undo", "Reset area". Dragging on the sheet
-    draws a rectangle (green adds, red removes); its corners snap within 8 px to the edges of the area and to the margins. The
-    overlay is a `Canvas` in the same `Grid` as the `Image`, so it has the picture's size and zooms with it.
-- **Narrow lettering is a font, not squeezed letters.** PDF horizontal scaling (`Tz`, with `font-stretch` in the rich text) was
-  tried as a "Letter width (%)" setting and **taken out again the same day**: the user found that Revu redraws a text box at the
-  font's normal width as soon as its text is edited. Do not bring it back. Instead **Arial Narrow** is offered in the font list
-  where it is installed (it comes with Office, not Windows: `AvailableIndexFonts`, `NarrowFont`; `SystemFontResolver` reads
-  `arialn.ttf` / `arialnb.ttf`; `/DA` names `ArialNarrow`, `/DS` names `'Arial Narrow'`; the font is embedded). Of the fonts offered
-  it is the only one with a narrow sibling on a usual Windows computer. Not yet confirmed by the user: that an entry edited in Revu
-  stays in Arial Narrow.- **Automatic column fit** (`IndexLayout.Build` now calls `Lay` more than once): first the number of columns that fit with every
-  description at its full length on one line (no half-width cap any more). With wrapping off that is the answer. With wrapping on,
-  and only when the index needs more than one sheet, further columns are tried in turn: one is taken when the description column
-  stays at 80 % or more of the full length (only the longest wrap), and beyond that only when it saves a sheet; never narrower
-  than the width that keeps three descriptions in four on one line, nor than the longest word. On the Bachman template with the
-  sample entries: 3 columns on 3 sheets without wrapping, 4 columns on 2 sheets with it.
-
-Still open: page 335 `OOZ-A-06` (see above); whether an entry edited in Revu stays in Arial Narrow; the area tools in a real window.
 ## 3. Working rules
 
-- Do not commit unless asked. Update this file with every significant change.
+- Do not commit unless asked. Record every significant change: state, verification, open items and next steps in `HANDOFF.md`; lasting rules, files and behaviour in this file.
 - Ask the user to close the program before every reinstall; use `scripts\Build-And-Install.ps1` (it uninstalls first).
 - A repair may change read text only on strong, local evidence; otherwise keep the text and flag it. Nothing that helps one set by
   assuming its conventions.
 - Run tests to answer a specific question or to confirm that something works; the user measures performance.
 - Diagnostics stay toggleable and tagged `// DIAG`. OCR engines load at the start of a run, not lazily.
 - Pop-ups are real windows (`ShowPopupWindowAsync`), never wider than the screen, without horizontal scroll bars.
-- Windows paths; Windows PowerShell 5.1 (no `&&`; `R` is an alias for `Invoke-History`, so never name a function `R`). Cylance blocks
-  running `.ps1` files: load them as text, `& ([scriptblock]::Create([IO.File]::ReadAllText($path))) -Arg value`.
+- Windows paths; Windows PowerShell 5.1 (no `&&`; `R` is an alias for `Invoke-History`, so never name a function `R`). Run this
+  project's `.ps1` files in place (`& .\scripts\Name.ps1 -Arg value`); never load a script as text into a script block. If endpoint
+  protection blocks one, follow the hard limits above.
 - PowerShell 5.1 `Get-Content` and `Set-Content` damage UTF-8 files without a byte order mark. Read and write source files with
   `[IO.File]::ReadAllText` and `WriteAllText` with `New-Object System.Text.UTF8Encoding($false)`. Sources have CRLF line ends.
 - Delete `tests\AutoDIS.Tests\TestResults` after a test run.
@@ -215,8 +147,10 @@ Per sheet (`SheetReader.Read`), each field stops at the first step that gives a 
 3. Text layer around the box (reach: twice the box's smaller side, between 36 and 108 pt). Captions, dates and scales are not entries.
 4. OCR around the box. This step waits until the set has been looked at as a whole.
 
-Which way the lettering runs: the template field's own rotation, else what the set has shown so far (`OrientationMemory`), else the
-shape of the box (a tall box is tried upright first).
+Which way the lettering runs: the shape of the box (lettering runs along the long side; a box that is neither goes by the other boxes,
+`TemplateFields.Upright`), what the set has shown so far (`OrientationMemory`), and where relocation finds the lettering. The rotation
+recorded on the template's form field is not used (a template page stored turned carries fields with no rotation; see `HANDOFF.md`,
+2026-12-01 morning).
 
 For the set (`FieldRelocation.Run`), after every sheet has had steps 1 to 3:
 
@@ -282,14 +216,15 @@ the slowest case (empty boxes are tried in three directions); two titles came ou
 ```
 dotnet build MbrohDrawingIndexCreator.csproj -c Release -p:Platform=x64
 cd tests\AutoDIS.Tests; dotnet test
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build-And-Install.ps1 -Diagnostics   (or -NoDiagnostics, -SkipInstall, -SelfSign, -OcrSelfTest)
+.\scripts\Build-And-Install.ps1 -Diagnostics   (or -NoDiagnostics, -SkipInstall, -SelfSign, -OcrSelfTest)
 ```
 
 - Build output: `%LOCALAPPDATA%\My_Scripts_Apps\AutoDIS\build\<hash>\bin\<project>\release\`.
 - The first build downloads the OCR models and checks their SHA-256 (`OcrModels.targets`).
-- GitHub Actions (`.github\workflows\autodis.yml`) runs only on manual `workflow_dispatch`, not on push or pull request (changed
-  2026-12-01 at the user's wish). Earlier push runs failed because `Restore-OcrAsset.ps1` cleanup threw on a missing folder and hid the
-  real download error; cleanup now ignores errors. If a manual run still fails, read the first error in the "Build app" log.
+- This repository has no GitHub Actions workflow. The copy of the project in `My_Scripts_Apps` (`Revu\AutoDIS`) has one,
+  `.github\workflows\autodis.yml` there, run only on manual `workflow_dispatch`. Earlier push runs failed because `Restore-OcrAsset.ps1`
+  cleanup threw on a missing folder and hid the real download error; cleanup now ignores errors. If a run fails, read the first error in
+  the "Build app" log.
 - `tools\bench\setbench`: reads a set with the program's own `SheetReader` and `FieldRelocation` and scores it against hand-read
   sheets. See `tools\bench\README.md`. Use it to confirm that a change keeps results, not to race settings.
 - `tools\uitest`: an unpackaged test copy of the program and scripts that operate its windows, for checking whole runs with nobody at
@@ -298,7 +233,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build-And-Install.
 - Install: the script builds, signs, checks the package for the OCR files and installs. With `-OcrSelfTest` (off by default since
   2026-12-01, at the user's wish) it then runs `--ocr-selftest` inside the package; use it after changing packages, native libraries
   or OCR models.
-  Signing key and certificate notes are in the history file, section 8.
+  Signing key and certificate notes are in section 8 of `reference\AGENTS-history-to-2026-11-30.md`.
+- OCR cache (from the previous handoff's "OCR models (critical)"):
+  - The default cache is `%LOCALAPPDATA%\My_Scripts_Apps\AutoDIS\ocr`; set `MY_SCRIPTS_APPS_HOME` to an absolute, writable directory outside the checkout to override its base. Each file is stored under its expected SHA-256. To change an asset, update its URL and hash in `OcrModels.targets`; existing entries under earlier hashes are no longer used.
+  - From this directory, `dotnet msbuild .\MbrohDrawingIndexCreator.csproj -t:FetchOcrModels` warms the cache without compiling. Standard app, test, and benchmark builds put build outputs and intermediates under `%LOCALAPPDATA%\My_Scripts_Apps\AutoDIS\build\<checkout-key>` (or the base set by `MY_SCRIPTS_APPS_HOME`). `--artifacts-path` can override the build output path without moving the OCR cache. NuGet uses its normal external global-packages directory.
+  - `dotnet clean .\MbrohDrawingIndexCreator.csproj -c Release -p:Platform=x64` cleans build output, not the OCR cache. To prune OCR assets, close active builds and delete the unwanted SHA-256 subdirectories under the resolved cache root. The next build restores missing entries.
 - Logs: `export_log.txt` and `settings.txt` in `%LOCALAPPDATA%\Packages\d2bbdbd4-3016-443a-9f1f-e2344ac6a034_xry88mdh4qywy\LocalState\`;
   diagnostics in `%TEMP%\AutoDIS\diagnostics\` when the marker `%TEMP%\AutoDIS\diagnostics.on` exists.
 
@@ -317,14 +256,3 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build-And-Install.
 - The file pickers belong to another process (`PickerHost`); UI Automation cannot operate them, window messages can (`tools\uitest\dlg.cs`).
 - `MainWindow`'s static fields are also used with no window (self-tests): nothing there may create a WinUI object when the class loads.
 
-## 10. Next steps
-
-1. With the user: install, run the Bachman set from its usual place, read the log (reader in use, copy speeds), open the result in Revu
-   and try editing an entry and deleting a highlight.
-2. Other drawing sets with truth tables, as the user provides them; `setbench --truth`.
-3. If the copies from and to the share are slow, find out why (the program reads the set in 20 to 40 s once it is local).
-4. Possible: look for a misplaced template after the first few dozen sheets instead of after the whole set (halves the time of that
-   case; the first sheets of a set are often general sheets with other title blocks, so it needs care).
-5. Possible: make the generated numbers of cover and index sheets a setting; unlock the title block stamps of the index sheets.
-6. Update the template instructions document for the layout window (area editing, narrow font).
-7. With the user: try "Edit area" in the window; make an index in Arial Narrow, edit an entry in Revu and see that it stays narrow.

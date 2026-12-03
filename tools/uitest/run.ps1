@@ -1,7 +1,7 @@
 param([int]$AppPid, [long]$MainHandle, [string]$Template, [string]$Set, [string]$Out, [switch]$SkipOptions, [switch]$Resume, [string]$Root = $PSScriptRoot)
 # Drives one "Generate PDF" run of the unpackaged test build: picks the files, starts the run, answers the review and layout windows.
 Add-Type -TypeDefinition ([IO.File]::ReadAllText("$Root\dlg.cs"))
-$ui = [scriptblock]::Create([IO.File]::ReadAllText("$Root\ui.ps1"))
+$ui = Join-Path $Root 'ui.ps1'
 $main = [IntPtr]$MainHandle
 $title = 'Mbroh Drawing Index Creator'
 function Pick($button, $path) {
