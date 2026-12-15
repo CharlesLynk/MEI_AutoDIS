@@ -17,7 +17,8 @@ before starting work. The previous handoff (the Tesseract and PdfPig era, with i
 2. **This file** (and the `AGENTS.md` of any subfolder, the nearer one winning) decides this project's matters: build and test commands,
    layout, conventions, toolchain, validation and project-specific exceptions.
 3. **The workspace rules.** This repository stands on its own, outside the `My_Scripts_Apps` workspace, but follows that workspace's agent
-   workflow. Where `%USERPROFILE%\Documents\My_Scripts_Apps\` is on the machine, its `AGENTS.md`, `taskmasterAgentBootstrap.md` (the
+   workflow. Where that workspace is on the machine (by default `%USERPROFILE%\Documents\My_Scripts_Apps\`; if it is not there, search
+   `%USERPROFILE%\Documents` for the folder holding both `AGENTS.md` and `taskmasterAgentBootstrap.md`, and tell the user), its `AGENTS.md`, `taskmasterAgentBootstrap.md` (the
    multi-agent workflow, roles, task contracts, Git and worktree policy, escalation; sections 1, 18 and 19 always apply) and
    `AgentSelectionGuide.md` (the only file with model guidance) apply wherever this file says nothing. Read the bootstrap sections the
    work needs before planning or delegating. Where those files are not available, the hard limits below are the whole floor.
@@ -37,7 +38,7 @@ Within the floor, the user's instructions in the session take precedence over al
 - Scripts and endpoint protection. This repository lies outside the folder where IT allows scripts to run (`My_Scripts_Apps`), so endpoint
   protection (Cylance) may block its `.ps1` files.
   - Run this project's scripts in place (`& .\scripts\Name.ps1 -Arg value`). If one is blocked, stop and tell the user.
-  - A blocked script may be run from the known launchpad, `%USERPROFILE%\Documents\My_Scripts_Apps\_launchpad\` (kept out of that
+  - A blocked script may be run from the known launchpad, the `_launchpad\` folder of that workspace (kept out of that
     repository by its `.git/info/exclude`): copy the script and every file it reads relative to itself fresh before each run, check that
     the hashes match, never edit the copy, and run it only against scratch or synthetic data, never against production data or shares.
   - Otherwise, run a blocked script's code inline only with the user's express approval for that one execution, asked every time and
