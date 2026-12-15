@@ -16,9 +16,9 @@ before starting work. The previous handoff (the Tesseract and PdfPig era, with i
 1. **The floor.** The hard limits below apply to all work here. Nothing may lower them; a nearer file may only make them stricter.
 2. **This file** (and the `AGENTS.md` of any subfolder, the nearer one winning) decides this project's matters: build and test commands,
    layout, conventions, toolchain, validation and project-specific exceptions.
-3. **The workspace rules.** This repository stands on its own, outside the `My_Scripts_Apps` workspace, but follows that workspace's agent
-   workflow. Where that workspace is on the machine (by default `%USERPROFILE%\Documents\My_Scripts_Apps\`; if it is not there, search
-   `%USERPROFILE%\Documents` for the folder holding both `AGENTS.md` and `taskmasterAgentBootstrap.md`, and tell the user), its `AGENTS.md`, `taskmasterAgentBootstrap.md` (the
+3. **The workspace rules.** This repository stands on its own, beside the `CNL_Arsenal` workspace repository, but follows that workspace's agent
+   workflow. Where that workspace is on the machine (by default `%USERPROFILE%\Documents\My_Scripts_Apps\CNL_Arsenal\`; if it is not there,
+   search `%USERPROFILE%\Documents` for the folder holding both `AGENTS.md` and `taskmasterAgentBootstrap.md`, and tell the user), its `AGENTS.md`, `taskmasterAgentBootstrap.md` (the
    multi-agent workflow, roles, task contracts, Git and worktree policy, escalation; sections 1, 18 and 19 always apply) and
    `AgentSelectionGuide.md` (the only file with model guidance) apply wherever this file says nothing. Read the bootstrap sections the
    work needs before planning or delegating. Where those files are not available, the hard limits below are the whole floor.
@@ -35,10 +35,10 @@ Within the floor, the user's instructions in the session take precedence over al
   of chat); no destructive filesystem or Git commands; no bypassing CI or branch protection, no force-push; no new NuGet packages or other
   dependencies; no disabling, deleting, skipping or weakening tests to get a pass; no unrelated cleanup; no proprietary code or drawing
   sets sent to unapproved services. Never fabricate validation or claim a command was run when it was not.
-- Scripts and endpoint protection. This repository lies outside the folder where IT allows scripts to run (`My_Scripts_Apps`), so endpoint
-  protection (Cylance) may block its `.ps1` files.
+- Scripts and endpoint protection. This repository lies inside the folder where IT allows scripts to run
+  (`%USERPROFILE%\Documents\My_Scripts_Apps`). If it is ever outside that folder, endpoint protection (Cylance) may block its `.ps1` files.
   - Run this project's scripts in place (`& .\scripts\Name.ps1 -Arg value`). If one is blocked, stop and tell the user.
-  - A blocked script may be run from the known launchpad, the `_launchpad\` folder of that workspace (kept out of that
+  - A blocked script may be run from the known launchpad, the `_launchpad\` folder of the `CNL_Arsenal` workspace (kept out of that
     repository by its `.git/info/exclude`): copy the script and every file it reads relative to itself fresh before each run, check that
     the hashes match, never edit the copy, and run it only against scratch or synthetic data, never against production data or shares.
   - Otherwise, run a blocked script's code inline only with the user's express approval for that one execution, asked every time and
@@ -222,7 +222,7 @@ cd tests\AutoDIS.Tests; dotnet test
 
 - Build output: `%LOCALAPPDATA%\My_Scripts_Apps\AutoDIS\build\<hash>\bin\<project>\release\`.
 - The first build downloads the OCR models and checks their SHA-256 (`OcrModels.targets`).
-- This repository has no GitHub Actions workflow. The copy of the project in `My_Scripts_Apps` (`Revu\AutoDIS`) has one,
+- This repository has no GitHub Actions workflow. The copy of the project in `CNL_Arsenal` (`Revu\AutoDIS`) has one,
   `.github\workflows\autodis.yml` there, run only on manual `workflow_dispatch`. Earlier push runs failed because `Restore-OcrAsset.ps1`
   cleanup threw on a missing folder and hid the real download error; cleanup now ignores errors. If a run fails, read the first error in
   the "Build app" log.
