@@ -1,7 +1,6 @@
 # AutoDIS
 
 Workspace rules: `..\CNL_Arsenal\AGENTS.md` (Claude Code loads them through `..\CLAUDE.md`; in other tools read that file).
-The same source is in `CNL_Arsenal\Revu\AutoDIS`; keep the two in step.
 
 AutoDIS ("Mbroh Drawing Index Creator") is a WinUI 3 desktop app on .NET 10 (x64 only, MSIX). It reads a set of
 engineering drawing sheets (one combined PDF or a folder of single-sheet PDFs), finds each sheet's number,
@@ -34,8 +33,8 @@ dotnet msbuild .\MbrohDrawingIndexCreator.csproj -t:FetchOcrModels   # warm the 
 - Build output goes to `%LOCALAPPDATA%\My_Scripts_Apps\AutoDIS\build\<checkout-key>\`; the OCR cache is
   `%LOCALAPPDATA%\My_Scripts_Apps\AutoDIS\ocr` (base overridable by `MY_SCRIPTS_APPS_HOME`). `dotnet clean`
   leaves the cache alone. To prune it, close builds and delete SHA-256 subfolders; the next build restores them.
-- This repository has no CI workflow. The copy in `CNL_Arsenal` has `.github\workflows\autodis.yml`, run only by
-  manual `workflow_dispatch`. If a run fails, read the first error in the "Build app" log.
+- CI is `.github\workflows\autodis.yml`, run only by manual `workflow_dispatch`. If a run fails, read the first
+  error in the "Build app" log.
 - Logs: `export_log.txt` and `settings.txt` in
   `%LOCALAPPDATA%\Packages\d2bbdbd4-3016-443a-9f1f-e2344ac6a034_xry88mdh4qywy\LocalState\`. Diagnostics go to
   `%TEMP%\AutoDIS\diagnostics\` while the marker file `%TEMP%\AutoDIS\diagnostics.on` exists.
