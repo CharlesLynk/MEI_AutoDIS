@@ -21,8 +21,7 @@ dotnet build MbrohDrawingIndexCreator.csproj -c Release -p:Platform=x64 -p:Windo
 
 ## 2. Start it and run
 
-Run the scripts in place. If endpoint protection blocks them, follow the hard limits in the root `AGENTS.md`; never load them as
-text into a script block:
+Run the scripts in place. If endpoint protection blocks them, stop and tell the user (see the workspace `AGENTS.md`):
 
 ```powershell
 $env:AUTODIS_NO_OPEN = '1'      # the finished PDF is not opened in the PDF program

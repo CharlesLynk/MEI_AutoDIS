@@ -1,6 +1,6 @@
 # Bench tools
 
-Small console projects used to measure OCR accuracy and speed against hand-read answers. They are not part of the app or its tests (the app project excludes `tools\**`). Use the .NET 10 SDK on Windows and run each tool with `dotnet run -c Release` in its directory. Linked source paths are relative to the project. `replay`, `vecbench`, and `scanbench` share the app's [external OCR cache](../../AGENTS.md#ocr-models-critical) and copy models and dictionaries to their build output. Benchmark input files are separate from the build: tools using the Bachman fixture resolve it under the current user's temporary directory, not the checkout.
+Small console projects used to measure OCR accuracy and speed against hand-read answers. They are not part of the app or its tests (the app project excludes `tools\**`). Use the .NET 10 SDK on Windows and run each tool with `dotnet run -c Release` in its directory. Linked source paths are relative to the project. `replay` shares the app's OCR model cache (`%LOCALAPPDATA%\My_Scripts_Apps\AutoDIS\ocr`) and copies models and dictionaries to its build output. Benchmark input files are separate from the build: tools using the Bachman fixture resolve it under the current user's temporary directory, not the checkout.
 
 Test data is not committed. Recreate it under `%TEMP%`:
 
@@ -8,7 +8,7 @@ Test data is not committed. Recreate it under `%TEMP%`:
 |---|---|
 | `%TEMP%\bachdata\bach.pdf` | the 380-sheet DWU Bachman set (client drawings; get it from the project share) |
 | `%TEMP%\bachdata\mini.pdf` | a small set with a few OCR sheets |
-| `%TEMP%\gt\truth.txt` | hand-read answers, one line per sheet: `page\|sheet id\|discipline\|title` (47 Bachman sheets: pages up to 337 are vector-lettered, 338 and up are scans). A copy is in `tools\bench\data\` (ignored by git) and in the Copilot session `files\bachman-truth.txt` |
+| `%TEMP%\gt\truth.txt` | hand-read answers, one line per sheet: `page\|sheet id\|discipline\|title` (47 Bachman sheets: pages up to 337 are vector-lettered, 338 and up are scans). A copy is in `tools\bench\data\` (ignored by git) |
 
 | Tool | Use |
 |---|---|
@@ -17,7 +17,7 @@ Test data is not committed. Recreate it under `%TEMP%`:
 | `setbench` | reads the whole set with the app's own reading, searching and analysis code and scores it; the tool to use for any change to reading or normalisation. See [Whole-set bench](#whole-set-bench-setbench). |
 | `imginfo` | prints page sizes and picture resolution of a page. |
 
-Rules of thumb that came out of using them: do not run an experiment unless it answers a specific question; measure before and after a change on the truth set; scans and vector sheets behave differently, so score them separately.
+Scans and vector sheets behave differently, so score them separately.
 
 ## Whole-set bench (`setbench`)
 
