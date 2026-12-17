@@ -46,7 +46,7 @@ dotnet build .\tools\bench\setbench\setbench.csproj -c Release
 
 The `READ` line gives wall time, time and calls inside the engine, PDFium time, the time all workers spent in total with page opening apart, garbage-collection pauses and gigabytes allocated. The score counts, per cohort (pages up to 337 are vector-lettered, later ones scans), the fields right and the wrong fields that were **not flagged**.
 
-The tools `vecbench`, `scanbench`, `textbench` and `gt` were removed on 2026-12-01: they measured parts (the vector rasteriser, PdfPig text lookup) that no longer exist. What they found is in `reference\AGENTS-history-to-2026-11-30.md`.
+The tools `vecbench`, `scanbench`, `textbench` and `gt` were removed on 2026-12-01: they measured parts (the vector rasteriser, PdfPig text lookup) that no longer exist. What they found is in git: `git show fc6d7a2:reference/AGENTS-history-to-2026-11-30.md`.
 
 Batch 01's worksheet has wrong labels on pages 357 and 359: it has page 346's values on line 357 and page 357's on line 359 (the pages
 themselves print `SHI-Y-17` and `SHI-Y-19`, both `CIVIL DETAILS`). The user's file is untouched; a corrected copy is

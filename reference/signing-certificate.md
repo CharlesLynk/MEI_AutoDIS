@@ -1,6 +1,6 @@
 # Signing certificate
 
-Notes for `scripts\Build-And-Install.ps1`. Moved from section 8 of `AGENTS-history-to-2026-11-30.md`; checked against the script on 2026-12-16.
+Notes for `scripts\Build-And-Install.ps1`. Moved from section 8 of the old rules archive (`git show fc6d7a2:reference/AGENTS-history-to-2026-11-30.md`); checked against the script on 2026-12-16.
 
 - The Mbroh key is `\\FS01\Public\IT\Internal Software\AutoDIS\MbrohDrawingIndexCreator.Package_TemporaryKey.pfx` (the script's `-KeyFile` default). It has no password. The script uses the UNC path because mapped drives (`P:`) are not visible to an elevated PowerShell window.
 - Key files never go into the repository (`*.pfx`, `*.p12`, `*.pvk`, `*.snk` are in `.gitignore`).

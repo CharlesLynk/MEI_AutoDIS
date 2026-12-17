@@ -42,7 +42,7 @@ dotnet msbuild .\MbrohDrawingIndexCreator.csproj -t:FetchOcrModels   # warm the 
 ## Rules
 
 - The signing key and its password stay out of the repository and out of chat. Notes on the certificate are in
-  `reference\AGENTS-history-to-2026-11-30.md`, section 8. Do not read key files.
+  `reference\signing-certificate.md`. Do not read key files.
 - No new NuGet packages without the user's approval; a bad package set breaks the install (see Traps).
 - Changes must not be tuned to one set (the Bachman set is the only one tested). Logic and word lists follow
   general drawing practice. A repair may change read text only on strong, local evidence; otherwise keep the

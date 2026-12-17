@@ -1,6 +1,6 @@
 # AutoDIS handoff
 
-State as of 2026-12-16. Earlier detail (the 2026-12-01 and 2026-12-02 sessions, with all measurements) is in git: `git show abdd12f:HANDOFF.md`. Measurements of 2026-11-30 and earlier are in `reference\AGENTS-history-to-2026-11-30.md`.
+State as of 2026-12-16. Earlier detail (the 2026-12-01 and 2026-12-02 sessions, with all measurements) is in git: `git show abdd12f:HANDOFF.md`. Measurements of 2026-11-30 and earlier: `git show fc6d7a2:reference/AGENTS-history-to-2026-11-30.md`.
 
 ## True now
 
@@ -12,7 +12,7 @@ State as of 2026-12-16. Earlier detail (the 2026-12-01 and 2026-12-02 sessions, 
 
 ## Known limits
 
-- **`--turned` simulation.** With the pages pretended a quarter turn round and the template boxes moved, `setbench --turned` got 30 of 32 vector titles right on the Bachman set; the two wrong ones were not flagged. Evidence: the 2026-12-01 section of `git show abdd12f:HANDOFF.md`. No result file was saved, and the Bachman test data (`%TEMP%\bachdata`, `%TEMP%\gt`) is not on this machine now, so it was not re-run.
+- **`--turned` simulation.** With the pages pretended a quarter turn round and the template boxes moved, `setbench --turned` got 30 of 32 vector titles right on the Bachman set; the two wrong ones were not flagged. Evidence: the 2026-12-01 section of `git show abdd12f:HANDOFF.md`. No result file was saved, and the Bachman test data (`%TEMP%\bachdata`, `%TEMP%\gt`) is not on this machine now, so it was not re-run (checked again 2026-12-16: `bach.pdf` is absent and the `P:` share is not reachable, so `setbench read --turned` could not run here).
 - **Page 335 of the Bachman set** read `OOZ-A-06` for `OZ-A-06` (part of the oval round the number read as a letter), not flagged, although both neighbours are `OZ-A-05` and `OZ-A-07`. Found on 2026-12-01 with a narrow sheet-number box. Nothing in the code or tests addresses it since; not re-checked.
 - Only the Bachman set has been tested.
 
@@ -30,3 +30,5 @@ State as of 2026-12-16. Earlier detail (the 2026-12-01 and 2026-12-02 sessions, 
 3. Repair or at least flag a confident reading whose series no other sheet shows and that is one edit from the series both neighbours share (the page 335 case).
 4. Update the template instructions document for the layout window (area editing, narrow font) and add it as `Assets\AutoDISTemplateInstructions.docx`.
 5. Run `tools\uitest` once to confirm `run.ps1` still drives the windows.
+6. Add a test with a real Revu template (its form fields) on a page stored turned; the suite has only synthetic PDFs for turned pages (`PdfiumPagesTests`) and no PDF fixtures.
+7. Titles are snapped to the set's vocabulary (`OcrVocabulary.SnapTitle`), which can correct a drawing's spelling (page 5 "ABREVIATIONS"). Decided 2026-12-16: the index reproduces the title as read, so this snap needs review; not changed yet.
