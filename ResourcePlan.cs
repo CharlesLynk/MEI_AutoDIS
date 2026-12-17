@@ -142,7 +142,7 @@ namespace MbrohDrawingIndexCreator
 
 		internal static ResourcePlan Plan(ResourceLevel level, HardwareSnapshot hardware, long workSetBytes = 0)
 		{
-			// Measured on an 8-core / 16-thread machine: throughput stops improving at about four workers and does not improve at all beyond the
+			// Throughput stops improving at about four workers and does not improve at all beyond the
 			// physical core count, so the levels scale with physical cores, not logical processors.
 			int cores = Math.Max(1, Math.Min(hardware.PhysicalCores > 0 ? hardware.PhysicalCores : hardware.LogicalProcessors, hardware.LogicalProcessors));
 			(int workers, double memoryShare, ProcessPriorityClass priority, int renders) = level switch
@@ -151,7 +151,7 @@ namespace MbrohDrawingIndexCreator
 				ResourceLevel.Normal => (Math.Clamp(cores / 2, 2, 4), 0.40, ProcessPriorityClass.Normal, 4),
 				ResourceLevel.High => (Math.Clamp(cores * 3 / 4, 3, 6), 0.65, ProcessPriorityClass.Normal, 4),
 				// Beyond one worker per core the gain is small but real (a worker and its helper take turns, and the second thread of a
-				// core picks up some of the slack): measured 12% faster with half as many workers again.
+				// core picks up some of the slack): about 12% faster with half as many workers again.
 				_ => (Math.Clamp(cores + cores / 2, 2, 12), 0.85, ProcessPriorityClass.AboveNormal, RenderPlateau)
 			};
 			workers = Math.Min(workers, hardware.LogicalProcessors);

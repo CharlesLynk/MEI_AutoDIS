@@ -167,7 +167,7 @@ public sealed class OcrTests : IDisposable
 		Assert.Equal(OcrPreset.Balanced, OcrPresets.ParseOrDefault(null));
 		Assert.Equal(OcrPreset.Balanced, OcrPresets.ParseOrDefault("nonsense"));
 		Assert.Equal(OcrPreset.Thorough, OcrPresets.ParseOrDefault("thorough"));
-		// Settings saved before the presets were reduced to three.
+		// Old preset names in saved settings still map to the current three.
 		Assert.Equal(OcrPreset.Fast, OcrPresets.ParseOrDefault("Fastest"));
 		Assert.Equal(OcrPreset.Thorough, OcrPresets.ParseOrDefault("Quality"));
 		Assert.Equal(OcrPreset.Thorough, OcrPresets.ParseOrDefault("Ultra"));

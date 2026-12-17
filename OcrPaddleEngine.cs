@@ -47,7 +47,7 @@ namespace MbrohDrawingIndexCreator
 		// The model's fixed input height; a line is scaled to it, keeping its proportions.
 		private const int LineHeight = 48;
 
-		// Narrower lines are padded on the right to this width, as in the model's reference pipeline. Measured on the Bachman set: with
+		// Narrower lines are padded on the right to this width, as in the model's reference pipeline. With
 		// less padding short lines read faster but a numeral at the end of a line ("DIAGRAM II") is dropped.
 		private const int MinWidth = 320;
 

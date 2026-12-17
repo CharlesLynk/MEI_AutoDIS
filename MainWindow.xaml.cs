@@ -2877,8 +2877,8 @@ public sealed partial class MainWindow : Window
 		GenerationStatusText.Text = "Cancelling...";
 	}
 
-	// Large sheet sets live on a network share, where the many small reads and writes of building the index were the slowest part
-	// of a run. The set is copied once, sequentially, to a local working folder and everything else works from that copy.
+	// On a network share the many small reads and writes of building the index are slow. The set is copied once, sequentially,
+	// to a local working folder and everything else works from that copy.
 	private static (string? outPath, List<DrawingIndexItem>? finalRows) GenerateDrawingIndexCore(string P_0, FieldRect P_1, FieldRect P_2, FieldRect P_3, bool P_4, bool P_5, string P_6, IProgress<(int current, int total, string status)> P_7, CancellationToken P_8, string P_9 = "DrawingIndex_Output_", bool P_10 = true, string P_11 = "Arial", string? P_12 = null, string? P_13 = null, string? P_14 = null, bool P_15 = false, bool P_16 = true, bool P_17 = false, FieldRect? P_18 = null, bool P_19 = false, OcrRunStats? P_20 = null)
 	{
 		string? workFolder = null;

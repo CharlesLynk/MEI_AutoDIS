@@ -152,8 +152,8 @@ namespace MbrohDrawingIndexCreator
 			=> ReadAll(engine, field, kind, options, out all, kind == OcrFieldKind.Title ? new FieldBox(0.0, 0.0, 1.0, 1.0) : FieldBox.FromAnchor(anchorFraction));
 
 		// With a line reader (PP-OCR) the lines of lettering are found by their shape and the template's box only says where to start
-		// looking (TextLayout). Tesseract keeps the earlier clean-up, which takes the rows of ink of the picture as the lines: measured on
-		// the Bachman scans it reads sheet numbers better that way. The bench tools set LayoutOverride to compare the two.
+		// looking (TextLayout). Tesseract uses the row clean-up, which takes the rows of ink of the picture as the lines; on scans it
+		// reads sheet numbers better that way. The bench tools set LayoutOverride to compare the two.
 		internal static bool UsesLayout(IOcrEngine engine) => LayoutOverride ?? !engine.ReadsBlocks;
 
 		internal static bool? LayoutOverride { get; set; }
@@ -313,7 +313,7 @@ namespace MbrohDrawingIndexCreator
 
 		private static bool IsCaption(string text) => TitleBlockTerms.IsCaption(text) || TitleBlockTerms.IsDateOrScale(text);
 
-		// The reading from before the layout finder: the rows of ink of the picture are taken as its lines.
+		// Reading by rows: the rows of ink of the picture are taken as its lines.
 		private static OcrFieldResult ReadByRows(IOcrEngine engine, GrayImage field, OcrFieldKind kind, OcrReadOptions options, List<OcrFieldResult> collected, double anchorFraction)
 		{
 			GrayImage lined = field.RemoveLongLines(0.25, 0.85, kind != OcrFieldKind.Title);

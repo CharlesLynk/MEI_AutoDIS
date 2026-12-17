@@ -7,7 +7,7 @@ using System.Threading;
 namespace MbrohDrawingIndexCreator
 {
 	// Copies a file with the operating system's own copy routine (what Explorer uses), which moves data in large, well-pipelined
-	// requests. On a network share this was several times quicker than a managed read/write loop. Progress and cancellation work
+	// requests. On a network share it is several times quicker than a managed read/write loop. Progress and cancellation work
 	// through the routine's callback.
 	internal static class FastCopy
 	{

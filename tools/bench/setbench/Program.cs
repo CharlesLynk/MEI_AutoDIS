@@ -240,7 +240,7 @@ internal static class Program
 		string engineName = option("engine", "tess");
 		OcrPresetSettings preset = OcrPresets.Get(Enum.Parse<OcrPreset>(option("preset", "Balanced"), true));
 		int workers = int.Parse(option("workers", Math.Max(1, Environment.ProcessorCount / 2).ToString(CultureInfo.InvariantCulture)), CultureInfo.InvariantCulture);
-		// The Bachman template (the same boxes the earlier bench tools use).
+		// The Bachman template.
 		FieldRect idRect = ParseRect(option("id", "1937.43,65.46,2000.94,83.16"));
 		FieldRect disciplineRect = ParseRect(option("discipline", "2023.8,258.61,2413.11,275.31"));
 		FieldRect titleRect = ParseRect(option("title", "2023.8,208.17,2413.11,258.61"));
@@ -252,7 +252,7 @@ internal static class Program
 			(idRect, disciplineRect, titleRect) = (Moved(idRect), Moved(disciplineRect), Moved(titleRect));
 		}
 		HashSet<int>? only = ParsePages(option("pages", string.Empty));
-		// By default a line reader uses the layout finder and Tesseract the earlier row clean-up, as in the app. --rows and --layout force one.
+		// By default a line reader uses the layout finder and Tesseract the row clean-up, as in the app. --rows and --layout force one.
 		OcrFieldRecognizer.LayoutOverride = option("rows", "false") == "true" ? false : option("layout", "false") == "true" ? true : null;
 		OcrFieldRecognizer.ThickenHairlines = option("no-thicken", "false") != "true";
 		// --line-variants Plain,Thick: how a line reader takes the lettering on its first read (every one listed is read).

@@ -67,7 +67,7 @@ public sealed partial class MainWindow
 		Dictionary<string, string> store = LoadSettingsFile();
 		settings.WriteTo(store);
 		store.Remove(IndexLayoutSettings.AreaSetting);
-		// A setting that was tried and dropped (letter width).
+		// Dropped setting; remove the key from layout files that still carry it.
 		store.Remove("Index.TextWidth");
 		SaveSettingsFile(store);
 	}
@@ -673,7 +673,6 @@ public sealed partial class MainWindow
 				+ "Drag a rectangle on the sheet to add to it or take from it. Corners snap to its edges; nothing reaches past the margins (dashed), and a side drawn up to a margin moves with that margin. It is remembered for this template and drawing set.";
 		}
 
-		// Sheet points to overlay units.
 		double OverlayScale() => shown == null || shown.PageWidth <= 0.0 || overlay.ActualWidth < 1.0 ? 0.0 : overlay.ActualWidth / shown.PageWidth;
 
 		void DrawOverlay()

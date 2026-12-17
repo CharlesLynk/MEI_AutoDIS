@@ -4,7 +4,7 @@ using Xunit;
 
 namespace MbrohDrawingIndexCreator.Tests;
 
-// The rows below are real OCR output from the Bachman set (see the run log), so these tests pin the repairs that matter in practice.
+// The rows below are real OCR output from the Bachman set.
 public sealed class IndexAnalyzerTests
 {
 	private static IndexRow Ocr(string id, double idConfidence, string discipline, string title, double titleConfidence = 90)

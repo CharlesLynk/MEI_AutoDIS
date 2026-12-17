@@ -13,14 +13,13 @@ namespace MbrohDrawingIndexCreator
 	// The one OCR setting the user sees. Everything technical (image variants, retries, the second look with the large model)
 	// is decided here, per preset.
 	//
-	// Every preset reads each sheet with the fast model. Measured on stroke-font and text sheets, the fast model matches the
-	// large one once titles are read thickened and de-slanted, and it is about 8 times quicker. The large model is therefore
-	// kept for a second look at only the fields that are still doubtful after the whole index has been checked for patterns
-	// (Thorough), which costs seconds rather than minutes.
+	// Every preset reads each sheet with the fast model. It matches the large one once titles are read thickened and de-slanted,
+	// and is about 8 times quicker. The large model is therefore kept for a second look at only the fields that are still
+	// doubtful after the whole index has been checked for patterns (Thorough), which costs seconds rather than minutes.
 	//
-	// Three presets only. Measured on the Bachman set (380 sheets), reading every field four ways at twice the resolution and giving
-	// the large model a four-way second look (the old Ultra) took twice as long as Balanced and was no more accurate against hand-read
-	// sheets, so the presets that differed only by a few percent of resolution or one retry were dropped.
+	// Three presets only: reading every field four ways at twice the resolution with a four-way second look by the large model
+	// took twice as long as Balanced and was no more accurate against hand-read sheets, so presets that differed only by a few
+	// percent of resolution or one retry were dropped.
 	internal sealed record OcrPresetSettings(OcrPreset Preset, string DisplayName, string Description, bool SecondLook, int TitlePasses, int MaxRetries)
 	{
 		private static readonly OcrVariant[] SingleTitle = { OcrVariant.ThickDeslant };
@@ -44,7 +43,7 @@ namespace MbrohDrawingIndexCreator
 		internal const OcrPreset Default = OcrPreset.Balanced;
 
 		// Since the field images are brought to a fixed letter height before reading (OcrFieldRecognizer.Normalize), a finer drawing only adds
-		// detail to thin or small lettering and costs little: measured against hand-read sheets, accuracy rose slowly from 300 to 800 DPI.
+		// detail to thin or small lettering and costs little; accuracy rises only slowly from 300 to 800 DPI.
 		internal static double FirstPassDpi(OcrPreset preset) => preset switch
 		{
 			OcrPreset.Fast => 300.0,
@@ -52,8 +51,8 @@ namespace MbrohDrawingIndexCreator
 			_ => 600.0
 		};
 
-		// Vector sheets: how many times the reader's working letter height the lettering is drawn at (supersampling before the shrink). Measured
-		// on hand-read sheets, 1.0 already read as well as fixed 450-800 DPI; the higher presets only keep some headroom for thin lettering.
+		// Vector sheets: how many times the reader's working letter height the lettering is drawn at (supersampling before the shrink).
+		// 1.0 already reads as well as a fixed 450-800 DPI; the higher presets only keep some headroom for thin lettering.
 		internal static double Oversample(OcrPreset preset, bool secondLook) => secondLook ? 2.0 : preset switch
 		{
 			OcrPreset.Fast => 1.0,
@@ -77,7 +76,7 @@ namespace MbrohDrawingIndexCreator
 
 		internal static OcrPresetSettings Get(OcrPreset preset) => All[(int)preset];
 
-		// Saved settings from before the presets were reduced to three keep a sensible meaning.
+		// Names of removed presets in saved settings map to the nearest current one.
 		internal static OcrPreset ParseOrDefault(string? text)
 		{
 			switch ((text ?? string.Empty).Trim().ToLowerInvariant())

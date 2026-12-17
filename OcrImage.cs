@@ -86,7 +86,6 @@ namespace MbrohDrawingIndexCreator
 			{
 				case 90:
 				{
-					// A quarter turn clockwise.
 					byte[] data = new byte[w * h];
 					for (int y = 0; y < w; y++)
 					{
@@ -100,7 +99,6 @@ namespace MbrohDrawingIndexCreator
 				}
 				case 270:
 				{
-					// A quarter turn counter-clockwise.
 					byte[] data = new byte[w * h];
 					for (int y = 0; y < w; y++)
 					{
