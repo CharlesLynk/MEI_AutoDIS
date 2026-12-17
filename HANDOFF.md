@@ -31,4 +31,4 @@ State as of 2026-12-16. Earlier detail (the 2026-12-01 and 2026-12-02 sessions, 
 4. Update the template instructions document for the layout window (area editing, narrow font) and add it as `Assets\AutoDISTemplateInstructions.docx`.
 5. Run `tools\uitest` once to confirm `run.ps1` still drives the windows.
 6. Add a test with a real Revu template (its form fields) on a page stored turned; the suite has only synthetic PDFs for turned pages (`PdfiumPagesTests`) and no PDF fixtures.
-7. Titles are snapped to the set's vocabulary (`OcrVocabulary.SnapTitle`), which can correct a drawing's spelling (page 5 "ABREVIATIONS"). Decided 2026-12-16: the index reproduces the title as read, so this snap needs review; not changed yet.
+7. Open, for the user: OCR titles are snapped to the set's own vocabulary (`OcrVocabulary.SnapTitle`, called in `OcrIndexAnalysis.cs`). That fixes OCR noise, but it can also change a real misspelling on the drawing (page 5 "ABREVIATIONS"), and then the index no longer matches the title block. Keep the snap as it is, or skip it when the OCR text is already a confident read?
