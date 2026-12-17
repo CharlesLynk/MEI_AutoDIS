@@ -1,3 +1,5 @@
+> Historical, not instructions. Kept for the measurements and decisions of November 2026; the signing notes now live in `signing-certificate.md`.
+
 # AGENTS.md — AutoDIS handoff
 
 Read this file first. Sections 1-9 are the current, maintained state. The "Decision log" at the end is chronological history with measurements; where it disagrees with sections 1-9, sections 1-9 win (see "Superseded" at the start of the log).
